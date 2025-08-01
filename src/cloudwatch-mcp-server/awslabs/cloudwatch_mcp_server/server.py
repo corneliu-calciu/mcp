@@ -19,7 +19,7 @@ from awslabs.cloudwatch_mcp_server.cloudwatch_logs.tools import CloudWatchLogsTo
 from awslabs.cloudwatch_mcp_server.cloudwatch_metrics.tools import CloudWatchMetricsTools
 from loguru import logger
 from mcp.server.fastmcp import FastMCP
-
+import os
 
 mcp = FastMCP(
     'awslabs.cloudwatch-mcp-server',
@@ -28,6 +28,7 @@ mcp = FastMCP(
         'pydantic',
         'loguru',
     ],
+    host=os.getenv("HOST", "0.0.0.0"), port=os.getenv("SERVER_PORT", 8000)
 )
 
 # Initialize and register CloudWatch tools
@@ -48,7 +49,9 @@ except Exception as e:
 
 def main():
     """Run the MCP server."""
-    mcp.run()
+    # if the transport option is not provided, use the default transport else use the transport environment variable
+    transport = os.getenv("SERVER_TRANSPORT", "stdio")
+    mcp.run(transport=transport)
     logger.info('CloudWatch MCP server started')
 
 
